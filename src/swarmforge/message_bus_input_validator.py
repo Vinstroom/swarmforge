@@ -45,11 +45,19 @@ class MessageBusInputValidator:
     @staticmethod
     def validate_send_message_input(message_bus: MessageBus, message: str, recipients: t.iterable, options: t.Optional[t.Mapping[str, t.Any]] = None) -> None:
         """
-        Validate input for sending a message.
+        Validate input for sending a message and format human-readable output for role assignment.
 
         Raises:
             TypeError or ValueError for invalid input.
+            Print a formatted message for role assignment.
         """
         MessageBusInputValidator.validate_message(message)
         MessageBusInputValidator.validate_recipients(recipients)
         MessageBusInputValidator.validate_options(options)
+
+        # Format human-readable output for role assignment
+        role_assignment = f"Assigning roles:\n- Message: {message}\n- Recipients: {', '.join(recipients)}"
+        if options:
+            role_assignment += f"\n- Options: {options}"
+
+        print(role_assignment)
