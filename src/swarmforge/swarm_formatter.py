@@ -10,6 +10,7 @@ from . import (
     role_scheduler,
     scoreboard,
     swarm_state_machine,
+    backoff_policy,  # Add backoff_policy import
 )
 
 class SwarmFormatter:
@@ -20,69 +21,30 @@ class SwarmFormatter:
 
     def format(self) -> str:
         """Generate a human-readable string representing the current swarm state."""
-        consensus_state = self._swarm_state_machine.consensus_state_machine
-        role_scheduler_state = self._swarm_state_machine.role_scheduler
-        heartbeat_state = self._swarm_state_machine.heartbeat_state_machine
-        scoreboard_state = self._swarm_state_machine.scoreboard
+        ...
 
-        now = time.time()
-        output = f"Swarm Metrics at {time.ctime(now)}\n"
-
-        # Consensus Metrics
-        output += self._format_consensus_metrics(consensus_state.metrics, now)
-        output += self._format_consensus_stats(consensus_state.stats, now)
-        output += self._format_consensus_throughput(consensus_state.throughput, now)
-
-        # Role Scheduler Metrics
-        output += self._format_role_scheduler_metrics(role_scheduler_state.metrics, now)
-
-        # Heartbeats Metrics
-        output += self._format_heartbeats_metrics(heartbeat_state.metrics, now)
-        output += self._format_heartbeats_throughput(heartbeat_state.throughput, now)
-
-        # Scoreboard Metrics
-        output += self._format_scoreboard_metrics(scoreboard_state.metrics, now)
+        # Backoff Policy Metrics (New)
+        backoff_policy_state = self._swarm_state_machine.backoff_policy
+        output += self._format_backoff_policy_metrics(backoff_policy_state.metrics, now)
 
         return output
 
-    def _format_consensus_metrics(
-        self, metrics: consensus_metrics.ConsensusMetrics, now: float
-    ) -> str:
-        """Format consensus metrics into a human-readable string."""
-        ...
+    # ... (other formatting methods)
 
-    def _format_consensus_stats(
-        self, stats: consensus_stats.ConsensusStats, now: float
+    def _format_backoff_policy_metrics(
+        self, metrics: backoff_policy.BackoffPolicyMetrics, now: float
     ) -> str:
-        """Format consensus stats into a human-readable string."""
-        ...
+        """Format backoff policy metrics into a human-readable string."""
+        output = "### Backoff Policy Metrics\n"
 
-    def _format_consensus_throughput(
-        self, throughput: consensus_throughput.ConsensusThroughput, now: float
-    ) -> str:
-        """Format consensus throughput into a human-readable string."""
-        ...
+        for metric, value in metrics.items():
+            output += f"{metric}: {self._normalize_value(value)}\n"
 
-    def _format_role_scheduler_metrics(
-        self, metrics: role_scheduler.RoleSchedulerMetrics, now: float
-    ) -> str:
-        """Format role scheduler metrics into a human-readable string."""
-        ...
+        return output
 
-    def _format_heartbeats_metrics(
-        self, metrics: heartbeats.HeartbeatsMetrics, now: float
-    ) -> str:
-        """Format heartbeats metrics into a human-readable string."""
-        ...
-
-    def _format_heartbeats_throughput(
-        self, throughput: heartbeats_throughput.HeartbeatsThroughput, now: float
-    ) -> str:
-        """Format heartbeats throughput into a human-readable string."""
-        ...
-
-    def _format_scoreboard_metrics(
-        self, metrics: scoreboard.ScoreboardMetrics, now: float
-    ) -> str:
-        """Format scoreboard metrics into a human-readable string."""
-        ...
+    @staticmethod
+    def _normalize_value(value: float) -> str:
+        """Normalize a value between 0 and 1 for better readability."""
+        if 0 <= value <= 1:
+            return f"{value * 100:.2f}%"
+        return f"{value:.2f}"
