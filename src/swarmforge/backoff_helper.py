@@ -1,3 +1,4 @@
+import random
 from time import sleep, time
 from typing import Callable, Optional
 from swarmforge.backoff_strategy import BackoffStrategy
@@ -73,5 +74,6 @@ class TaskQueueBackoffHelper:
         :param jitter: The jitter factor for adding randomness.
         :return: The delay for the next attempt.
         """
-        delay = curr_delay * mult * (1 + jitter * (random() - 0.5))
+        # Fix: Use the correct exponent for exponential backoff
+        delay = curr_delay * (mult ** num_retries) * (1 + jitter * (random() - 0.5))
         return min(delay, max_delay)
