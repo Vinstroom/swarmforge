@@ -1,6 +1,12 @@
 from typing import Optional
 from configparser import ConfigParser
 from dataclasses import dataclass
+import enum
+
+class HeartbeatState(enum.Enum):
+    ACTIVE = "active"
+    DEAD = "dead"
+    RESPAWNING = "respawned"
 
 @dataclass
 class SwarmConfig:
@@ -11,6 +17,7 @@ class SwarmConfig:
     role_scheduler_address: Optional[str] = None
     heartbeat_interval: int
     spawn_interval: int
+    heartbeat_state: HeartbeatState = HeartbeatState.ACTIVE
 
 def load_swarm_config(config_file: str) -> SwarmConfig:
     config = ConfigParser()
@@ -24,4 +31,5 @@ def load_swarm_config(config_file: str) -> SwarmConfig:
         role_scheduler_address=config.get('role_assignment', 'scheduler_address', fallback=None),
         heartbeat_interval=config.getint('heartbeat', 'interval'),
         spawn_interval=config.getint('spawn', 'interval'),
+        heartbeat_state=HeartbeatState(config.get('heartbeat', 'state', fallback='active').lower()),
     )
